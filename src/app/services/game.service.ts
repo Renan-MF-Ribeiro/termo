@@ -66,8 +66,12 @@ export class GameService {
     return keys;
   });
 
+  private static readonly STATUS_PRIORITY: Record<LetterStatus, number> = {
+    empty: 0, typed: 0, absent: 1, present: 2, correct: 3
+  };
+
   private statusPriority(s: LetterStatus): number {
-    return ({ empty: 0, typed: 0, absent: 1, present: 2, correct: 3 } as Record<LetterStatus, number>)[s] ?? 0;
+    return GameService.STATUS_PRIORITY[s] ?? 0;
   }
 
   private evaluateGuess(guess: string, word: string): LetterStatus[] {

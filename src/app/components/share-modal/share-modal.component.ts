@@ -6,7 +6,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   imports: [],
   template: `
     @if (visible) {
-      <div class="fixed inset-0 bg-black/70 flex items-center justify-center z-50" (click)="onOverlayClick($event)">
+      <div class="fixed inset-0 bg-black/70 flex items-center justify-center z-50" (click)="onOverlayClick()">
         <div class="bg-[#1a1a1b] border border-[#3a3a3c] rounded-lg p-6 max-w-sm w-full mx-4" (click)="$event.stopPropagation()">
           <h2 class="text-xl font-bold text-white mb-4 text-center">Compartilhar</h2>
           @if (imageUrl) {
@@ -47,5 +47,5 @@ export class ShareModalComponent {
   onClose(): void { this.close.emit(); }
   onCopy(): void { this.copy.emit(); }
   onDownload(): void { this.download.emit(); }
-  onOverlayClick(_event: MouseEvent): void { this.close.emit(); }
+  onOverlayClick(): void { this.close.emit(); }
 }

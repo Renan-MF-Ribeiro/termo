@@ -26,5 +26,6 @@ export class ShareService {
     link.download = filename;
     link.href = dataUrl;
     link.click();
+    link.remove();
   }
 }
