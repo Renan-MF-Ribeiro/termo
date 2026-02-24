@@ -1,4 +1,4 @@
-export type LetterStatus = 'empty' | 'typed' | 'correct' | 'present' | 'absent';
+export type LetterStatus = 'empty' | 'typed' | 'correct' | 'present' | 'absent' | 'reused-absent';
 
 export interface LetterState {
   letter: string;
@@ -8,8 +8,13 @@ export interface LetterState {
 export interface GameState {
   word: string;
   guesses: string[];
-  currentGuess: string;
   gameStatus: 'playing' | 'won' | 'lost';
+  date: string;
+}
+
+export interface MultiGameState {
+  games: GameState[];
+  currentGuess: string; // Shared across all games
   date: string;
 }
 

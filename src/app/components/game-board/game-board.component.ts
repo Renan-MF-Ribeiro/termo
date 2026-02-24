@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { LetterState } from '../../models/game.model';
 
@@ -6,33 +6,48 @@ import { LetterState } from '../../models/game.model';
   selector: 'app-game-board',
   standalone: true,
   imports: [NgClass],
-  template: `
-    <div class="flex flex-col items-center gap-1.5 p-2" id="game-board">
-      @for (row of board; track $index) {
-        <div class="flex gap-1.5">
-          @for (cell of row; track $index) {
-            <div
-              class="w-14 h-14 flex items-center justify-center text-2xl font-bold uppercase border-2 transition-all duration-300"
-              [ngClass]="getCellClass(cell)"
-            >
-              {{ cell.letter }}
-            </div>
-          }
-        </div>
-      }
-    </div>
-  `
+  templateUrl: './game-board.component.html',
 })
 export class GameBoardComponent {
   @Input() board: LetterState[][] = [];
+  @Input() cursorPosition: number = 0;
+  @Input() currentRowIndex: number = 0;
+  @Input() cellSize: 'small' | 'medium' | 'large' = 'large';
+  @Output() cellClick = new EventEmitter<number>();
 
-  getCellClass(cell: LetterState): Record<string, boolean> {
+  onCellClick(rowIndex: number, colIndex: number): void {
+    // Apenas permite clicar na linha atual
+    if (rowIndex === this.currentRowIndex) {
+      this.cellClick.emit(colIndex);
+    }
+  }
+
+  getCellClass(cell: LetterState, rowIndex: number, colIndex: number): Record<string, boolean> {
+    const hasAnimation = cell.status !== 'empty' && cell.status !== 'typed';
+    const isCurrentRow = rowIndex === this.currentRowIndex;
+    const isCursorPosition = isCurrentRow && colIndex === this.cursorPosition;
     return {
-      'border-[#3a3a3c] bg-[#121213] text-white': cell.status === 'empty',
-      'border-[#818384] bg-[#121213] text-white': cell.status === 'typed',
-      'border-[#538d4e] bg-[#538d4e] text-white': cell.status === 'correct',
-      'border-[#b59f3b] bg-[#b59f3b] text-white': cell.status === 'present',
-      'border-[#3a3a3c] bg-[#3a3a3c] text-white': cell.status === 'absent',
+      'bg-transparent': cell.status === 'empty',
+      'bg-white !text-termo-accent scale-105': cell.status === 'typed',
+      'bg-termo-correct': cell.status === 'correct',
+      'bg-termo-present': cell.status === 'present',
+      'bg-termo-absent': cell.status === 'absent',
+      'bg-termo-reused': cell.status === 'reused-absent',
+      'cell-flip': hasAnimation,
+      'cursor-pointer': isCurrentRow,
+      'ring-2 ring-termo-accent ring-offset-2': isCursorPosition,
     };
+  }
+
+  getCellSizeClass(): string {
+    switch (this.cellSize) {
+      case 'small':
+        return 'w-8 h-8 text-lg';
+      case 'medium':
+        return 'w-10 h-10 text-xl';
+      case 'large':
+      default:
+        return 'w-14 h-14 text-2xl';
+    }
   }
 }

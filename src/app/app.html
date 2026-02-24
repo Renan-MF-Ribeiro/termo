@@ -1,47 +1,217 @@
-<div class="min-h-screen bg-[#121213] flex flex-col items-center">
+<div class="min-h-screen flex flex-col items-center bg-[#776c5a]">
   <app-header
     (restart)="onRestart()"
     (share)="onShare()"
+    (settings)="onSettings()"
     class="w-full"
   ></app-header>
 
   @if (toast) {
-    <div class="fixed top-20 left-1/2 -translate-x-1/2 bg-white text-black px-4 py-2 rounded font-bold z-50">
+    <div
+      class="fixed top-20 left-1/2 -translate-x-1/2 bg-gradient-to-r from-white to-gray-100 text-black px-6 py-3 rounded-lg font-bold z-50 shadow-[0_10px_30px_rgba(0,0,0,0.5)] border-2 border-gray-300 toast-enter"
+    >
       {{ toast }}
     </div>
   }
 
-  <main class="flex flex-col items-center flex-1 w-full max-w-lg">
-    <div #boardRef>
-      <app-game-board [board]="gameService.board()"></app-game-board>
+  <main
+    class="flex flex-col items-center justify-center flex-1 w-full max-w-6xl overflow-auto pb-4 px-2"
+  >
+    <div #boardRef class="flex-shrink-0 w-full">
+      @if (gameService.multiGameState().games.length === 1) {
+        <!-- Single game layout -->
+        <div class="flex justify-center">
+          <app-game-board
+            [board]="gameService.boards()[0] || []"
+            [cursorPosition]="gameService.cursorPosition()"
+            [currentRowIndex]="gameService.multiGameState().games[0]?.guesses?.length || 0"
+            [cellSize]="'large'"
+            (cellClick)="onCellClick($event)"
+          ></app-game-board>
+        </div>
+      }
+
+      @if (gameService.multiGameState().games.length === 2) {
+        <!-- Two games: 1 row x 2 columns -->
+        <div class="grid grid-cols-2 gap-4 w-full max-w-5xl mx-auto">
+          @for (game of gameService.multiGameState().games; track $index) {
+            <div class="flex justify-center">
+              <app-game-board
+                [board]="gameService.boards()[$index]"
+                [cursorPosition]="gameService.cursorPosition()"
+                [currentRowIndex]="game.guesses.length"
+                [cellSize]="'medium'"
+                (cellClick)="onCellClick($event)"
+              ></app-game-board>
+            </div>
+          }
+        </div>
+      }
+
+      @if (gameService.multiGameState().games.length === 3) {
+        <!-- Three games: 2 rows x 1-2 columns (2 on top, 1 centered bottom) -->
+        <div class="flex flex-col gap-4 w-full max-w-5xl mx-auto">
+          <div class="grid grid-cols-2 gap-4">
+            @for (game of gameService.multiGameState().games.slice(0, 2); track $index) {
+              <div class="flex justify-center">
+                <app-game-board
+                  [board]="gameService.boards()[$index]"
+                  [cursorPosition]="gameService.cursorPosition()"
+                  [currentRowIndex]="game.guesses.length"
+                  [cellSize]="'medium'"
+                  (cellClick)="onCellClick($event)"
+                ></app-game-board>
+              </div>
+            }
+          </div>
+          <div class="flex justify-center">
+            <div class="flex justify-center">
+              <app-game-board
+                [board]="gameService.boards()[2]"
+                [cursorPosition]="gameService.cursorPosition()"
+                [currentRowIndex]="gameService.multiGameState().games[2].guesses.length"
+                [cellSize]="'medium'"
+                (cellClick)="onCellClick($event)"
+              ></app-game-board>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (gameService.multiGameState().games.length === 4) {
+        <!-- Four games: 2x2 grid on mobile, 1x4 on desktop (1024px+) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full max-w-7xl mx-auto">
+          @for (game of gameService.multiGameState().games; track $index) {
+            <div class="flex justify-center">
+              <app-game-board
+                [board]="gameService.boards()[$index]"
+                [cursorPosition]="gameService.cursorPosition()"
+                [currentRowIndex]="game.guesses.length"
+                [cellSize]="'small'"
+                (cellClick)="onCellClick($event)"
+              ></app-game-board>
+            </div>
+          }
+        </div>
+      }
     </div>
+  </main>
 
-    @if (gameService.gameState().gameStatus === 'won') {
-      <div class="text-center my-4">
-        <p class="text-[#538d4e] text-xl font-bold">🎉 Parabéns!</p>
-        <p class="text-gray-400 text-sm">Você acertou em {{ gameService.gameState().guesses.length }} tentativa(s)!</p>
-      </div>
-    }
-
-    @if (gameService.gameState().gameStatus === 'lost') {
-      <div class="text-center my-4">
-        <p class="text-red-500 text-xl font-bold">😔 Fim de jogo!</p>
-        <p class="text-gray-400 text-sm">A palavra era: <span class="text-white font-bold uppercase">{{ gameService.gameState().word }}</span></p>
-      </div>
-    }
-
+  <div class="w-full bg-[#776c5a] border-t border-[#6a6050] pb-safe">
     <app-keyboard
       [keyStates]="gameService.keyStates()"
       (keyPress)="onKeyPress($event)"
-      class="w-full"
+      class="w-full max-w-2xl mx-auto block"
     ></app-keyboard>
-  </main>
+  </div>
 
   <app-share-modal
     [visible]="shareVisible"
     [imageUrl]="shareImageUrl"
-    (close)="shareVisible = false"
-    (copy)="onCopyImage()"
+    (closeModal)="shareVisible = false"
+    (copyImage)="onCopyImage()"
     (download)="onDownloadImage()"
   ></app-share-modal>
+
+  <app-settings-modal
+    [visible]="settingsVisible"
+    (closeModal)="settingsVisible = false"
+    (configChanged)="onConfigChanged()"
+  ></app-settings-modal>
+
+  <!-- Modal de Resultado -->
+  <p-dialog
+    [(visible)]="resultModalVisible"
+    [modal]="true"
+    [closable]="false"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '90vw', maxWidth: '500px' }"
+    styleClass="result-modal"
+  >
+    @if (hasAnyWin()) {
+      <div class="text-center py-6">
+        <div class="text-6xl mb-4 animate-bounce text-[#acc59d]">
+          <i class="pi pi-star"></i>
+        </div>
+        <h2
+          class="text-3xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-[#acc59d] to-[#5a7a4a]"
+        >
+          @if (hasAllWins()) {
+            Parabéns! Todas Certas!
+          } @else {
+            Parabéns!
+          }
+        </h2>
+
+        <div class="space-y-3 mb-6">
+          @for (game of gameService.multiGameState().games; track $index) {
+            <div class="bg-gray-100 p-3 rounded-lg">
+              <p class="text-sm font-bold text-gray-600 mb-1">Jogo {{ $index + 1 }}</p>
+              @if (game.gameStatus === 'won') {
+                <p class="text-lg text-[#5a7a4a]">
+                  ✓ Acertou em {{ game.guesses.length }}
+                  {{ game.guesses.length === 1 ? 'tentativa' : 'tentativas' }}
+                </p>
+              } @else if (game.gameStatus === 'lost') {
+                <p class="text-lg text-[#e09775]">
+                  ✗ Palavra: <span class="font-bold uppercase">{{ game.word }}</span>
+                </p>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="flex gap-3 justify-center">
+          <p-button
+            label="Compartilhar"
+            icon="pi pi-share-alt"
+            (onClick)="onShare(); closeResultModal()"
+            severity="success"
+          ></p-button>
+          <p-button
+            label="Novo Jogo"
+            icon="pi pi-refresh"
+            (onClick)="onRestart()"
+            severity="secondary"
+          ></p-button>
+        </div>
+      </div>
+    } @else {
+      <div class="text-center py-6">
+        <div class="text-6xl mb-4">😔</div>
+        <h2
+          class="text-3xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-[#edab8b] to-[#e09775]"
+        >
+          Fim de Jogo!
+        </h2>
+
+        <div class="space-y-3 mb-6">
+          @for (game of gameService.multiGameState().games; track $index) {
+            <div class="bg-gray-100 p-3 rounded-lg">
+              <p class="text-sm font-bold text-gray-600 mb-1">Jogo {{ $index + 1 }}</p>
+              <p class="text-lg text-[#e09775]">
+                Palavra: <span class="font-bold uppercase">{{ game.word }}</span>
+              </p>
+            </div>
+          }
+        </div>
+
+        <div class="flex gap-3 justify-center">
+          <p-button
+            label="Compartilhar"
+            icon="pi pi-share-alt"
+            (onClick)="onShare(); closeResultModal()"
+            severity="contrast"
+          ></p-button>
+          <p-button
+            label="Tentar Novamente"
+            icon="pi pi-refresh"
+            (onClick)="onRestart()"
+            severity="secondary"
+          ></p-button>
+        </div>
+      </div>
+    }
+  </p-dialog>
 </div>
