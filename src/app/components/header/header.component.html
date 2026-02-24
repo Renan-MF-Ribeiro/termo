@@ -1,0 +1,36 @@
+<header class="flex items-center justify-between px-4 py-4 w-full max-w-lg mx-auto">
+  <button
+    (click)="onSettings()"
+    class="px-3 py-2 bg-gradient-to-br from-[#c4b9a8] to-[#b5aa99] text-[#4a443a] rounded-lg font-bold text-xl hover:scale-105 hover:shadow-lg transition-all active:scale-95 shadow-md"
+    style="
+      transition:
+        transform 0.3s ease-in-out,
+        box-shadow 0.2s ease;
+    "
+    title="Configurações"
+  >
+    <i class="pi pi-cog"></i>
+  </button>
+  <h1 class="text-3xl font-bold tracking-wider text-white uppercase drop-shadow-lg">
+    Palavra Certa
+  </h1>
+  <div class="flex gap-2">
+    <button
+      (click)="onShare()"
+      class="px-3 py-2 bg-gradient-to-br from-[#acc59d] to-[#98b389] text-[#2a3825] rounded-lg font-bold text-sm hover:scale-105 hover:shadow-[0_0_20px_rgba(172,197,157,0.5)] transition-all active:scale-95 shadow-md"
+    >
+      <i class="pi pi-share-alt"></i>
+    </button>
+    <button
+      (click)="onRestart()"
+      class="px-3 py-2 bg-gradient-to-br from-[#dad061] to-[#c7bd54] text-[#3d3a1e] rounded-lg font-bold text-xl hover:scale-105 hover:shadow-lg transition-all active:scale-95 shadow-md"
+      style="
+        transition:
+          transform 0.3s ease-in-out,
+          box-shadow 0.2s ease;
+      "
+    >
+      <i class="pi pi-refresh"></i>
+    </button>
+  </div>
+</header>

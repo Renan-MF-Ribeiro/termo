@@ -1,0 +1,19 @@
+<div class="flex flex-col items-center gap-1.5 p-2" id="game-board">
+  @for (row of board; track rowIdx; let rowIdx = $index) {
+    <div class="flex gap-1.5">
+      @for (cell of row; track colIdx; let colIdx = $index) {
+        <div
+          [class]="
+            'flex items-center text-white justify-center font-bold uppercase border-2 border-termo-cell-border rounded-md transition-all duration-300 shadow-lg ' +
+            getCellSizeClass()
+          "
+          [ngClass]="getCellClass(cell, rowIdx, colIdx)"
+          [style.animation-delay]="colIdx * 0.1 + 's'"
+          (click)="onCellClick(rowIdx, colIdx)"
+        >
+          {{ cell.letter }}
+        </div>
+      }
+    </div>
+  }
+</div>

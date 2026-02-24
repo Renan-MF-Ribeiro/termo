@@ -1,0 +1,39 @@
+::ng-deep .result-modal {
+    .p-dialog-content {
+        padding: 0 !important;
+        background: linear-gradient(135deg, #faf6f0 0%, #f5ebe0 100%);
+        border-radius: 12px;
+    }
+
+    .p-dialog-header {
+        display: none;
+    }
+
+    @keyframes bounce {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-20px);
+        }
+    }
+
+    .animate-bounce {
+        animation: bounce 1s ease-in-out infinite;
+    }
+}
+// Garantir que o layout ocupe toda a altura da tela
+:host {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh; // Altura dinâmica para mobile
+}
+
+// Suporte para áreas seguras em dispositivos móveis
+.pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0);
+}

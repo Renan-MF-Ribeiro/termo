@@ -1,0 +1,15 @@
+<div class="flex flex-col items-center gap-1.5 p-2 w-full">
+  @for (row of rows; track $index) {
+    <div class="flex gap-1.5 w-full justify-center">
+      @for (key of row; track key) {
+        <button
+          (click)="onKey(key)"
+          class="h-12 sm:h-14 rounded-lg font-bold text-white uppercase cursor-pointer select-none transition-all duration-200 shadow-md hover:scale-105 hover:shadow-lg active:scale-95"
+          [ngClass]="getKeyClass(key)"
+        >
+          {{ key }}
+        </button>
+      }
+    </div>
+  }
+</div>
